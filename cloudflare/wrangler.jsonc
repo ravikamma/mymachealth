@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mymachealth",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-20",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "../src/mymachealth/static",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SNAPSHOT_KV",
+      "id": "9b05eef6da8944b293dd12b328e9567e"
+    }
+  ]
+}

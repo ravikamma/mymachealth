@@ -64,9 +64,13 @@ function renderLauncherStrip(apps) {
   }
 }
 
-function renderSystem(sys) {
+function renderSystem(sys, meta = {}) {
+  const cloudNote =
+    meta.mode === 'cloud-snapshot'
+      ? ` · Cloud Snapshot (${meta.timestamp ? new Date(meta.timestamp).toLocaleString() : 'Waiting'})`
+      : '';
   document.getElementById('host-meta').textContent =
-    `${sys.model} · ${sys.chip} (${sys.cores} cores) · macOS ${sys.osVersion}`;
+    `${sys.model} · ${sys.chip} (${sys.cores} cores) · macOS ${sys.osVersion}${cloudNote}`;
 
   const totalCpu = Math.round((sys.cpu.user + sys.cpu.sys) * 10) / 10;
   cpuHistory.push(totalCpu);
@@ -216,9 +220,13 @@ async function loadOverview() {
   const res = await fetch('/api/overview');
   const data = await res.json();
   renderLauncherStrip(data.apps);
-  renderSystem(data.system);
+  renderSystem(data.system, { mode: data.mode, timestamp: data.timestamp });
   renderBattery(data.battery);
   renderDisk(data.disks);
+  if (data.latestSpeedtest) {
+    document.getElementById('speed-write').textContent = data.latestSpeedtest.writeMBs;
+    document.getElementById('speed-read').textContent = data.latestSpeedtest.readMBs;
+  }
 }
 
 async function loadStartup() {
