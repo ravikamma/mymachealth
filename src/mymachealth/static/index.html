@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mymachealth — Mac Monitoring Stack</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>mymachealth</h1>
+        <p id="host-meta" class="subtitle">Connecting to local telemetry…</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <label class="toggle-wrap">
+        <input type="checkbox" id="auto-refresh" checked />
+        <span>Live (3s)</span>
+      </label>
+      <button id="refresh-btn" class="btn btn-secondary">Refresh Now</button>
+    </div>
+  </header>
+
+  <section class="launcher-strip" id="launcher-strip"></section>
+
+  <main class="grid">
+    <!-- 1. Stats: Hardware & Temps -->
+    <article class="card card-wide" id="card-system">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-blue">Stats</span>
+          <h2>CPU, Memory &amp; Thermals</h2>
+        </div>
+        <button class="btn btn-ghost" data-launch="stats">Open Stats.app ↗</button>
+      </div>
+      <div class="metrics-row">
+        <div class="metric-box">
+          <div class="metric-label">CPU Usage</div>
+          <div class="metric-value" id="cpu-total">—</div>
+          <div class="metric-sub" id="cpu-breakdown">User — · Sys — · Idle —</div>
+          <div class="bar"><div class="bar-fill bar-blue" id="cpu-bar"></div></div>
+          <canvas id="cpu-sparkline" width="280" height="44"></canvas>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Memory</div>
+          <div class="metric-value" id="mem-used">—</div>
+          <div class="metric-sub" id="mem-breakdown">Active — · Wired — · Compressed —</div>
+          <div class="bar"><div class="bar-fill bar-purple" id="mem-bar"></div></div>
+          <div class="metric-sub" id="mem-swap">Swap: —</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Load &amp; Thermals</div>
+          <div class="metric-value" id="load-avg">—</div>
+          <div class="metric-sub" id="uptime-val">Uptime: —</div>
+          <ul class="thermal-list" id="thermal-list"></ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. coconutBattery: Battery Health -->
+    <article class="card" id="card-battery">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-green">coconutBattery</span>
+          <h2>Battery Health</h2>
+        </div>
+        <button class="btn btn-ghost" data-launch="coconutbattery">Open coconutBattery ↗</button>
+      </div>
+      <div id="battery-body" class="kv-grid">
+        <div class="empty-state">Loading battery telemetry…</div>
+      </div>
+    </article>
+
+    <!-- 3. Disk Drill: Drive Health -->
+    <article class="card" id="card-disk">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-amber">Disk Drill</span>
+          <h2>Drive Health &amp; Storage</h2>
+        </div>
+        <button class="btn btn-ghost" data-launch="disk-drill">Open Disk Drill ↗</button>
+      </div>
+      <div id="disk-body">
+        <div class="empty-state">Loading disk SMART &amp; APFS status…</div>
+      </div>
+    </article>
+
+    <!-- 4. Blackmagic: Disk Speed Test -->
+    <article class="card" id="card-speed">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-pink">Blackmagic</span>
+          <h2>Disk Speed Test</h2>
+        </div>
+        <button class="btn btn-ghost" id="bm-launch-btn" data-launch="blackmagic">Open Blackmagic ↗</button>
+      </div>
+      <p class="muted">Runs a 256 MB uncached (<code>F_NOCACHE</code>) sequential write &amp; read benchmark on your internal SSD.</p>
+      <div class="speed-gauges">
+        <div class="gauge">
+          <span class="gauge-label">WRITE</span>
+          <span class="gauge-val" id="speed-write">—</span>
+          <span class="gauge-unit">MB/s</span>
+        </div>
+        <div class="gauge">
+          <span class="gauge-label">READ</span>
+          <span class="gauge-val" id="speed-read">—</span>
+          <span class="gauge-unit">MB/s</span>
+        </div>
+      </div>
+      <button id="run-speedtest-btn" class="btn btn-primary btn-full">Run Quick Disk Speed Test</button>
+    </article>
+
+    <!-- 5. Startup Manager -->
+    <article class="card card-full" id="card-startup">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-teal">Startup Manager</span>
+          <h2>Login Items &amp; LaunchAgents</h2>
+        </div>
+        <div class="startup-controls">
+          <input type="search" id="startup-search" placeholder="Filter by label or scope…" />
+          <button class="btn btn-ghost" data-launch="startup-manager">System Login Items ↗</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Label</th>
+              <th>Scope</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="startup-tbody">
+            <tr><td colspan="4" class="muted">Loading LaunchAgents &amp; Daemons…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
